@@ -772,6 +772,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CD-054` | `library/chromium/connect-over-cdp.spec.ts` | should not wait for a busy page longer than maxPageAttachTime |
 | `CD-055` | `library/chromium/connect-over-cdp.spec.ts` | should work with registered selector engines |
 | `CD-056` | `library/chromium/connect-over-cdp.spec.ts` | should respect the test id attribute in strict mode errors |
+| `CD-057` | `library/chromium/connect-over-cdp.spec.ts` | should connect to an existing page that activated a prerender |
 
 ### CF — Code frame
 
@@ -2252,6 +2253,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `EV-135` | `page/page-evaluate-no-stall.spec.ts` | should work |
 | `EV-136` | `page/page-evaluate-no-stall.spec.ts` | should throw while pending navigation |
 | `EV-137` | `page/page-evaluate-no-stall.spec.ts` | should throw when no main execution context |
+| `EV-138` | `page/page-evaluate.spec.ts` | should pass a deeply nested argument |
 
 ### EX — Expect
 
@@ -2585,6 +2587,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `EX-326` | `page/expect-with-snapshot.spec.ts` | matchers that should not include an aria snapshot › toMatchAriaSnapshot failure has no extra aria snapshot |
 | `EX-327` | `page/matchers.misc.spec.ts` | should outlive frame navigation |
 | `EX-328` | `page/matchers.misc.spec.ts` | should print no-locator-resolved error when locator matcher did not resolve to any element |
+| `EX-329` | `page/expect-to-have-text.spec.ts` | not.toHaveText › should preserve received text when negated normalized matches fail |
 
 ### FA — Favicon
 
@@ -4042,6 +4045,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `NE-143` | `page/page-event-network.spec.ts` | should resolve responses after a same-process navigation |
 | `NE-144` | `library/browsercontext-network-event.spec.ts` | should not wait for navigation after background cache revalidation |
 | `NE-145` | `page/page-network-response.spec.ts` | should return source for a module script loaded from cache |
+| `NE-146` | `page/page-network-request.spec.ts` | should report cookie header when a route that does not match is registered |
 
 ### OO — OOPIF
 
@@ -4076,6 +4080,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `OO-027` | `library/chromium/oopif.spec.ts` | should navigate a local frame to oopif with frame.goto |
 | `OO-028` | `library/chromium/oopif.spec.ts` | should allow to re-connect to OOPIFs with CDP when iframes were there already |
 | `OO-029` | `library/chromium/oopif.spec.ts` | should report the whole frame tree when connecting over CDP to nested OOPIFs |
+| `OO-030` | `library/chromium/oopif.spec.ts` | should detach an oopif that was removed right after it went cross-process |
 
 ### PA — Page
 
@@ -4614,6 +4619,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `SC-036` | `library/screencast-overlay.spec.ts` | should allow styles in overlay html |
 | `SC-037` | `library/screencast-overlay.spec.ts` | should show overlay above {dialog, popover} opened before it *(2 copies)* |
 | `SC-038` | `library/screencast-overlay.spec.ts` | should keep overlay above {dialog, popover} opened after it *(2 copies)* |
+| `SC-039` | `library/screencast.spec.ts` | start should record mp4 video in Chromium |
 
 ### SE — Selectors
 
@@ -5059,6 +5065,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `ST-030` | `page/page-localstorage.spec.ts` | localStorage and sessionStorage are independent |
 | `ST-031` | `page/page-localstorage.spec.ts` | storage methods are scoped to the current origin |
 | `ST-032` | `page/page-cache-storage.spec.ts` | CacheStorage entry should survive page.reload() |
+| `ST-033` | `library/browsercontext-storage-state.spec.ts` | should read IndexedDB values in the encoding of older versions |
 
 ### TA — Tap
 
