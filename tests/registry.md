@@ -108,6 +108,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `RO` | Route | `page/{page-route, page-request-continue, page-request-fulfill, page-request-fallback, page-request-intercept, page-request-gc, interception}`<br>`library/{browsercontext-route, unroute-behavior}` |
 | `SC` | Screencast | `library/{screencast, screencast-actions, screencast-overlay}` |
 | `SE` | Selectors | `page/{selectors-css, selectors-text, selectors-role, selectors-get-by, selectors-frame, selectors-misc, selectors-register}`<br>`library/selectors-register` |
+| `SF` | Serialized filesystem | `library/unit/serialized-fs` |
 | `SI` | Signals | `library/signals` |
 | `SL` | Slow motion | `library/slowmo` |
 | `SM` | Strict mode | `page/page-strict`<br>`library/browsercontext-strict` |
@@ -307,6 +308,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-169` | `library/role-utils.spec.ts` | should ignore invalid aria-labelledby |
 | `AR-170` | `library/role-utils.spec.ts` | should support search element |
 | `AR-171` | `page/page-aria-snapshot.spec.ts` | should include inert elements and elements outside of a modal dialog |
+| `AR-172` | `library/role-utils.spec.ts` | option and optgroup should use label attribute |
+| `AR-173` | `page/page-aria-snapshot.spec.ts` | should snapshot option and optgroup with label attribute |
 
 ### AT — Add script and style tags
 
@@ -482,6 +485,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BC-086` | `library/browsercontext-basic.spec.ts` | should not allow isMobile with maximized viewport |
 | `BC-087` | `library/browsercontext-basic.spec.ts` | should not allow maximized viewport in headless mode |
 | `BC-088` | `library/browsercontext-reuse.spec.ts` | reuse {launch, connect} › should restore maximized viewport after reset *(2 copies)* |
+| `BC-089` | `library/browsercontext-pages.spec.ts` | should click in a page opened in the background |
 
 ### BP — Browsers path
 
@@ -612,6 +616,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BT-103` | `library/browsertype-launch-selenium.spec.ts` | selenium grid 3.141.59 standalone chromium through run-driver |
 | `BT-104` | `library/browsertype-launch-server.spec.ts` | launch server › should handle timeout |
 | `BT-105` | `library/browsertype-connect.spec.ts` | run-server should exit when stdin closes |
+| `BT-106` | `library/browsertype-launch-server.spec.ts` | launch server › launch-server should exit with an error when startup fails |
 
 ### BU — Before unload
 
@@ -773,6 +778,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CD-055` | `library/chromium/connect-over-cdp.spec.ts` | should work with registered selector engines |
 | `CD-056` | `library/chromium/connect-over-cdp.spec.ts` | should respect the test id attribute in strict mode errors |
 | `CD-057` | `library/chromium/connect-over-cdp.spec.ts` | should connect to an existing page that activated a prerender |
+| `CD-058` | `library/chromium/connect-over-cdp.spec.ts` | should click in a background page with noDefaults |
 
 ### CF — Code frame
 
@@ -1361,6 +1367,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CL-120` | `page/page-click-timeout-4.spec.ts` | should timeout waiting for stable position |
 | `CL-121` | `page/page-click-timeout-4.spec.ts` | should click for the second time after first timeout |
 | `CL-122` | `page/page-click-timeout-4.spec.ts` | should fail to click the button behind a large header after scrolling around |
+| `CL-123` | `page/page-click.spec.ts` | should click an inline element when its first child is visually hidden |
 
 ### CM — Console messages
 
@@ -1512,6 +1519,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CR-042` | `library/chromium/bfcache.spec.ts` | bindings should work after restoring from bfcache |
 | `CR-045` | `library/chromium/disable-web-security.spec.ts` | test utility world in popup w/ --disable-web-security |
 | `CR-046` | `library/chromium/disable-web-security.spec.ts` | test init script w/ --disable-web-security |
+| `CR-047` | `library/chromium/chromium.spec.ts` | should open a page in the background |
 
 ### CS — CSP
 
@@ -1882,6 +1890,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `EF-026` | `library/browsercontext-expose-function.spec.ts` | should be callable from-inside addInitScript |
 | `EF-027` | `library/browsercontext-expose-function.spec.ts` | should work with CSP |
 | `EF-028` | `library/browsercontext-expose-function.spec.ts` | should call binding from pagehide handler when navigating away |
+| `EF-029` | `page/page-expose-function.spec.ts` | should not crash when the page closes during exposeBinding |
 
 ### EH — ElementHandle
 
@@ -4620,6 +4629,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `SC-037` | `library/screencast-overlay.spec.ts` | should show overlay above {dialog, popover} opened before it *(2 copies)* |
 | `SC-038` | `library/screencast-overlay.spec.ts` | should keep overlay above {dialog, popover} opened after it *(2 copies)* |
 | `SC-039` | `library/screencast.spec.ts` | start should record mp4 video in Chromium |
+| `SC-040` | `library/screencast.spec.ts` | start should record a page opened in the background |
 
 ### SE — Selectors
 
@@ -4787,6 +4797,12 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `SE-165` | `library/selectors-register.spec.ts` | should throw "already registered" error when registering |
 | `SE-166` | `library/selectors-register.spec.ts` | should not rely on engines working from the root |
 | `SE-167` | `library/selectors-register.spec.ts` | should throw a nice error if the selector returns a bad value |
+
+### SF — Serialized filesystem
+
+| ID | File | Title |
+|---|---|---|
+| `SF-001` | `library/unit/serialized-fs.spec.ts` | should skip only existing files |
 
 ### SI — Signals
 

@@ -10393,8 +10393,14 @@ export interface BrowserContext {
 
   /**
    * Creates a new page in the browser context.
+   * @param options
    */
-  newPage(): Promise<Page>;
+  newPage(options?: {
+    /**
+     * Whether to open the page in the background, without selecting it and bringing it to front. Defaults to `false`.
+     */
+    background?: boolean;
+  }): Promise<Page>;
 
   /**
    * Returns all open pages in the context.
@@ -11314,8 +11320,8 @@ export interface Browser {
    * This is a convenience API that should only be used for the single-page scenarios and short snippets. Production
    * code and testing frameworks should explicitly create
    * [browser.newContext([options])](https://playwright.dev/docs/api/class-browser#browser-new-context) followed by the
-   * [browserContext.newPage()](https://playwright.dev/docs/api/class-browsercontext#browser-context-new-page) to
-   * control their exact life times.
+   * [browserContext.newPage([options])](https://playwright.dev/docs/api/class-browsercontext#browser-context-new-page)
+   * to control their exact life times.
    * @param options
    */
   newPage(options?: {
@@ -26349,8 +26355,8 @@ export interface ConnectOverCDPOptions {
   /**
    * When true, Playwright will not apply its default overrides to the existing default browser context. Specifically,
    * [`acceptDownloads`](https://playwright.dev/docs/api/class-browser#browser-new-context-option-accept-downloads) and
-   * font families are left at the browser's settings, focus emulation is not enabled, and media emulation options (such
-   * as [`colorScheme`](https://playwright.dev/docs/api/class-browser#browser-new-context-option-color-scheme),
+   * font families are left at the browser's settings, and media emulation options (such as
+   * [`colorScheme`](https://playwright.dev/docs/api/class-browser#browser-new-context-option-color-scheme),
    * [`reducedMotion`](https://playwright.dev/docs/api/class-browser#browser-new-context-option-reduced-motion),
    * [`forcedColors`](https://playwright.dev/docs/api/class-browser#browser-new-context-option-forced-colors), and
    * [`contrast`](https://playwright.dev/docs/api/class-browser#browser-new-context-option-contrast)) are not applied.

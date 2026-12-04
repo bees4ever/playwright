@@ -850,7 +850,9 @@ scheme.BrowserContextGrantPermissionsParams = tObject({
   origin: tString,
 });
 scheme.BrowserContextGrantPermissionsResult = tOptional(tObject({}));
-scheme.BrowserContextNewPageParams = tOptional(tObject({}));
+scheme.BrowserContextNewPageParams = tObject({}, {
+  background: tBoolean,
+});
 scheme.BrowserContextNewPageResult = tObject({
   page: tChannel(['Page']),
 });
@@ -1168,6 +1170,8 @@ scheme.BrowserTypeConnectOverCDPParams = tObject({}, {
   maxPageAttachTime: tFloat,
   artifactsDir: tString,
   transport: tBinary,
+  selectorEngines: tArray(tType('SelectorEngine')),
+  testIdAttributeName: tString,
 });
 scheme.BrowserTypeConnectOverCDPResult = tObject({
   browser: tChannel(['Browser']),

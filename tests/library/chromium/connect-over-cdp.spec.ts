@@ -590,18 +590,25 @@ test('CD-019 should return valid browser from context.browser()', async ({ brows
 });
 
 test('CD-055 should work with registered selector engines', {
-  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44381' },
+  annotation: [
+    { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44381' },
+    { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44416' },
+  ],
 }, async ({ playwright, browserType }, testInfo) => {
   const port = 9339 + testInfo.workerIndex;
   const browserServer = await browserType.launch({
     args: ['--remote-debugging-port=' + port]
   });
   try {
+    const existingPage = await browserServer.newPage();
+    await existingPage.setContent('<div>existing</div>');
+    await existingPage.evaluate(() => console.log(document.querySelector('div')));
     await playwright.selectors.register('cdpTag', () => ({
       query: (root, selector) => root.querySelector(selector),
       queryAll: (root, selector) => Array.from(root.querySelectorAll(selector)),
     }));
     const cdpBrowser = await browserType.connectOverCDP(`http://127.0.0.1:${port}/`);
+    expect(await cdpBrowser.contexts()[0].pages()[0].locator('cdpTag=div').textContent()).toBe('existing');
     const page = await cdpBrowser.contexts()[0].newPage();
     await page.setContent('<div>hello</div>');
     expect(await page.locator('cdpTag=div').textContent()).toBe('hello');
@@ -970,6 +977,33 @@ test('CD-035 noDefaults should not affect new contexts', async ({ browserType, m
     expect(hasFocus).toBe(true);
 
     await newContext.close();
+    await browser.close();
+  } finally {
+    await browserServer.close();
+  }
+});
+
+test('CD-058 should click in a background page with noDefaults', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44096' },
+}, async ({ browserType }, testInfo) => {
+  const port = 9339 + testInfo.workerIndex;
+  const browserServer = await browserType.launch({
+    args: ['--remote-debugging-port=' + port]
+  });
+  try {
+    const browser = await browserType.connectOverCDP({
+      endpointURL: `http://127.0.0.1:${port}/`,
+      noDefaults: true,
+    });
+    const defaultContext = browser.contexts()[0];
+    const page = await defaultContext.newPage();
+    await page.setContent(`<button onclick="this.textContent = 'Clicked'">Click me</button>`);
+    const otherPage = await defaultContext.newPage();
+    await otherPage.bringToFront();
+
+    await page.getByRole('button').click({ timeout: 5000 });
+    await expect(page.getByRole('button')).toHaveText('Clicked');
+
     await browser.close();
   } finally {
     await browserServer.close();
