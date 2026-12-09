@@ -20,6 +20,7 @@ import path from 'path';
 
 import debug from 'debug';
 import { escapeRegExp, escapeWithQuotes } from '@isomorphic/stringUtils';
+import { urlMatches } from '@isomorphic/urlMatch';
 import { disposeAll } from '@isomorphic/disposable';
 import { eventsHelper } from '@utils/eventsHelper';
 import { isPathInside, isSystemDirectory, isWritableDirectory, resolveSymlinks, sanitizeForFilePath } from '@utils/fileUtils';
@@ -86,11 +87,18 @@ type ContextOptions = {
 
 export type RouteEntry = {
   pattern: string;
+  resourceType?: string;
+  abort?: string;
   status?: number;
   body?: string;
+  bodyFile?: string;
   contentType?: string;
   addHeaders?: Record<string, string>;
   removeHeaders?: string[];
+  allowOrigin?: string;
+  upstream?: string;
+  hits: number;
+  lastError?: string;
   handler: (route: playwrightTypes.Route) => Promise<void>;
 };
 
@@ -504,6 +512,15 @@ export class Context {
       else
         debug('pw:tools:error')(error);
     }));
+    // The server sends service worker console messages only when the context has a console listener.
+    // The client then emits them on the pages under the worker script directory, where the tabs take them.
+    disposables.push(eventsHelper.addEventListener(browserContext, 'console', () => {}));
+    disposables.push(eventsHelper.addEventListener(browserContext, 'request', (request: playwrightTypes.Request) => {
+      if (!request.serviceWorker())
+        return;
+      for (const tab of this._tabs.filter(tab => tab.page.context() === browserContext))
+        tab.addServiceWorkerRequest(request);
+    }));
     await this._setupRequestInterception(browserContext, disposables);
 
     for (const initScript of this.config.browser?.initScript || [])
@@ -536,6 +553,13 @@ export class Context {
       return;
     if (new URL(url).protocol === 'file:')
       throw new Error(`Access to "file:" protocol is blocked. Attempted URL: "${url}"`);
+  }
+
+  isOriginAllowed(url: string): boolean {
+    const matches = (origins: string[] | undefined) => !!origins?.some(origin => urlMatches(undefined, url, originOrHostGlob(origin)));
+    if (matches(this.config.network?.blockedOrigins))
+      return false;
+    return !this.config.network?.allowedOrigins?.length || matches(this.config.network.allowedOrigins);
   }
 
   lookupSecret(secretName: string): { value: string, code: string, isSecret: boolean } {

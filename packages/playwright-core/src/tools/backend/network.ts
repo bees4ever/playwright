@@ -33,7 +33,7 @@ const requests = defineTabTool({
   schema: {
     name: 'browser_network_requests',
     title: 'List network requests',
-    description: 'Returns a numbered list of network requests since loading the page. Use browser_network_request with the number to get full details.',
+    description: 'Returns a numbered list of network requests of the page and of its service workers since loading the page. Use browser_network_request with the number to get full details.',
     inputSchema: z.object({
       static: z.boolean().default(false).describe('Whether to include successful static resources like images, fonts, scripts, etc. Defaults to false.'),
       filter: z.string().optional().refine(v => !v || isRegexString(v), { message: 'Invalid regular expression' }).describe('Only return requests whose URL matches this regexp (e.g. "/api/.*user").'),
@@ -134,6 +134,8 @@ export function renderRequestLine(request: playwright.Request): string {
     line += ` => [${response.status()}] ${response.statusText()}`;
   else if (request.failure())
     line += ` => [FAILED] ${request.failure()?.errorText ?? 'Unknown error'}`;
+  if (request.serviceWorker())
+    line += ' (service worker)';
   return line;
 }
 
@@ -165,7 +167,7 @@ function renderRequestDetails(index: number, request: playwright.Request, skillM
   const hints: string[] = [];
   if (request.postData())
     hints.push(partHint(skillMode, 'request-body', index));
-  if (canHaveResponseBody(httpResponse))
+  if (canHaveResponseBody(httpResponse) && !isOpenEventStream(request))
     hints.push(partHint(skillMode, 'response-body', index));
   if (hints.length)
     lines.push('', ...hints);
@@ -178,6 +180,12 @@ function partHint(skillMode: boolean, part: 'request-body' | 'response-body', in
   return skillMode
     ? `Run \`${part} ${index}\` to read the ${subject}.`
     : `Call browser_network_request with part="${part}" to read the ${subject}.`;
+}
+
+// An event stream can stay open forever, reading its body would block.
+function isOpenEventStream(request: playwright.Request): boolean {
+  const contentType = request.existingResponse()?.headers()['content-type']?.toLowerCase();
+  return contentType?.split(';')[0].trim() === 'text/event-stream' && request.timing().responseEnd < 0;
 }
 
 function canHaveResponseBody(httpResponse: playwright.Response | null): httpResponse is playwright.Response {
@@ -224,6 +232,10 @@ async function renderRequestPart(request: playwright.Request, part: RequestPart,
     return;
   }
   // response-body
+  if (isOpenEventStream(request)) {
+    response.addError('Response body is not available while the text/event-stream response is open.');
+    return;
+  }
   const contentType = httpResponse.headers()['content-type'];
   if (isTextualMimeType(contentType ?? '')) {
     let text: string;

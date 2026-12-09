@@ -310,6 +310,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-171` | `page/page-aria-snapshot.spec.ts` | should include inert elements and elements outside of a modal dialog |
 | `AR-172` | `library/role-utils.spec.ts` | option and optgroup should use label attribute |
 | `AR-173` | `page/page-aria-snapshot.spec.ts` | should snapshot option and optgroup with label attribute |
+| `AR-174` | `page/page-aria-snapshot-ai.spec.ts` | should shorten links without changing their targets in ai mode |
 
 ### AT — Add script and style tags
 
@@ -613,6 +614,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BT-104` | `library/browsertype-launch-server.spec.ts` | launch server › should handle timeout |
 | `BT-105` | `library/browsertype-connect.spec.ts` | run-server should exit when stdin closes |
 | `BT-106` | `library/browsertype-launch-server.spec.ts` | launch server › launch-server should exit with an error when startup fails |
+| `BT-107` | `library/browsertype-launch-server.spec.ts` | launch server › should accept only the Host headers from allowedHosts |
+| `BT-108` | `library/browsertype-connect.spec.ts` | run-server should accept only the Host headers from --allowed-hosts |
 
 ### BU — Before unload
 
@@ -685,8 +688,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CC-012` | `library/client-certificates.spec.ts` | fetch › should work in the browser with request interception |
 | `CC-013` | `library/client-certificates.spec.ts` | browser › validate input |
 | `CC-014` | `library/client-certificates.spec.ts` | browser › should keep supporting http |
-| `CC-015` | `library/client-certificates.spec.ts` | browser › should pass through to non-matching origin with self-signed cert |
-| `CC-016` | `library/client-certificates.spec.ts` | browser › should not intercept TLS for origins without a client certificate |
+| `CC-015` | `library/client-certificates.spec.ts` | browser › should load non-matching origin with self-signed cert when ignoreHTTPSErrors is set |
 | `CC-017` | `library/client-certificates.spec.ts` | browser › should fail with no client certificates |
 | `CC-018` | `library/client-certificates.spec.ts` | browser › should fail with self-signed client certificates |
 | `CC-019` | `library/client-certificates.spec.ts` | browser › should complete browser TLS handshake when server rejects client certificate after it |
@@ -712,6 +714,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CC-039` | `library/client-certificates.spec.ts` | browser › should handle rejected certificate in handshake with HTTP/2 |
 | `CC-040` | `library/client-certificates.spec.ts` | browser › persistentContext › validate input |
 | `CC-041` | `library/client-certificates.spec.ts` | browser › persistentContext › should pass with matching certificates |
+| `CC-042` | `library/client-certificates.spec.ts` | browser › should reject self-signed cert of non-matching origin by default |
+| `CC-043` | `library/client-certificates.spec.ts` | browser › should reject request to server with self-signed cert by default |
 
 ### CD — CDP
 
@@ -1516,6 +1520,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CR-045` | `library/chromium/disable-web-security.spec.ts` | test utility world in popup w/ --disable-web-security |
 | `CR-046` | `library/chromium/disable-web-security.spec.ts` | test init script w/ --disable-web-security |
 | `CR-047` | `library/chromium/chromium.spec.ts` | should open a page in the background |
+| `CR-048` | `library/chromium/chromium.spec.ts` | should emit console messages from service worker with a page listener only |
 
 ### CS — CSP
 
