@@ -3510,6 +3510,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `LE-012` | `library/heap.spec.ts` | should collect stale handles |
 | `LE-013` | `library/heap.spec.ts` | should collect frames |
 | `LE-014` | `library/heap.spec.ts` | cycle handles |
+| `LE-015` | `library/heap.spec.ts` | should not leak pages with web sockets while tracing |
 
 ### LG — Logger
 
@@ -4086,6 +4087,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `OO-028` | `library/chromium/oopif.spec.ts` | should allow to re-connect to OOPIFs with CDP when iframes were there already |
 | `OO-029` | `library/chromium/oopif.spec.ts` | should report the whole frame tree when connecting over CDP to nested OOPIFs |
 | `OO-030` | `library/chromium/oopif.spec.ts` | should detach an oopif that was removed right after it went cross-process |
+| `OO-031` | `library/chromium/oopif.spec.ts` | should preserve replacement oopif sessions during old-session cleanup |
 
 ### PA — Page
 
@@ -4581,6 +4583,10 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `RO-200` | `library/unroute-behavior.spec.ts` | should not continue requests in flight (page) |
 | `RO-201` | `library/unroute-behavior.spec.ts` | should not continue requests in flight (context) |
 | `RO-202` | `page/page-route.spec.ts` | should continue a request reported while interception was disabled |
+| `RO-203` | `page/page-route.spec.ts` | should emit error and abort the request when the handler fails |
+| `RO-204` | `page/page-route.spec.ts` | should not abort the request when the handler fails after it fulfilled the route |
+| `RO-205` | `page/page-route.spec.ts` | should run the next handler when the handler fails after fallback |
+| `RO-206` | `library/browsercontext-route.spec.ts` | should emit error on the context when the context handler fails |
 
 ### SC — Screencast
 
