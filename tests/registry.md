@@ -313,6 +313,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-174` | `page/page-aria-snapshot-ai.spec.ts` | should shorten links without changing their targets in ai mode |
 | `AR-175` | `page/to-match-aria-snapshot.spec.ts` | should match placeholder |
 | `AR-176` | `page/to-match-aria-snapshot.spec.ts` | should report unknown property |
+| `AR-177` | `library/role-utils.spec.ts` | should fall back to aria-label when aria-labelledby gives only whitespace |
 
 ### AT — Add script and style tags
 
@@ -367,6 +368,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AU-022` | `library/browsercontext-webauthn.spec.ts` | should reject invalid signCount |
 | `AU-023` | `library/browsercontext-webauthn.spec.ts` | should preserve signCount via the storageState option |
 | `AU-024` | `library/browsercontext-webauthn.spec.ts` | should serialize credentials with toJSON |
+| `AU-025` | `library/browsercontext-credentials.spec.ts` | should work with matching origin on the default https port |
 
 ### AW — Auto-waiting
 
@@ -3501,6 +3503,9 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `LC-012` | `library/browsercontext-locale.spec.ts` | should send user Accept-Language header |
 | `LC-013` | `library/browsercontext-locale.spec.ts` | should send Accept-Language header on WebSocket handshake |
 | `LC-014` | `library/browsercontext-locale.spec.ts` | should send Accept-Language header on WebSocket handshake from a worker |
+| `LC-015` | `library/browsercontext-locale.spec.ts` | should send the same Accept-Language header as the stock browser for {en-US, en-GB, de-CH, fr-CA, pt-BR, ru-RU, ja-JP, zh-CN, zh-Hans-CN, ar-EG} *(10 copies)* |
+| `LC-016` | `library/browsercontext-locale.spec.ts` | should have the same navigator.language as the stock browser for {en-US, en-GB, de-CH, fr-CA, pt-BR, ru-RU, ja-JP, zh-CN, zh-Hans-CN, ar-EG} *(10 copies)* |
+| `LC-017` | `library/browsercontext-locale.spec.ts` | should have the same default Intl locale as the stock browser for {en-US, en-GB, de-CH, fr-CA, pt-BR, ru-RU, ja-JP, zh-CN, zh-Hans-CN, ar-EG} *(10 copies)* |
 
 ### LE — Leaks
 
@@ -4065,6 +4070,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `NE-144` | `library/browsercontext-network-event.spec.ts` | should not wait for navigation after background cache revalidation |
 | `NE-145` | `page/page-network-response.spec.ts` | should return source for a module script loaded from cache |
 | `NE-146` | `page/page-network-request.spec.ts` | should report cookie header when a route that does not match is registered |
+| `NE-147` | `page/page-event-network.spec.ts` | should close WebSocket when the page navigates |
 
 ### OO — OOPIF
 
@@ -5063,6 +5069,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `SS-097` | `page/page-screenshot.spec.ts` | page screenshot › should take fullPage screenshots of SVG documents |
 | `SS-098` | `page/page-screenshot.spec.ts` | page screenshot animations › should preserve scroll animation progress during screenshots |
 | `SS-099` | `library/screenshot.spec.ts` | page screenshot › should preserve screenshot dimensions with a zoomed mobile viewport |
+| `SS-100` | `page/page-screenshot.spec.ts` | page screenshot › should round down a fractional clip size |
 
 ### ST — Storage
 
