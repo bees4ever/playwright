@@ -331,10 +331,8 @@ function toAriaNode(element: Element, options: InternalOptions, nameSourceElemen
 }
 
 function matchesStringOrRegex(text: string, template: aria.AriaRegex | string | undefined): boolean {
-  if (!template)
+  if (template === undefined)
     return true;
-  if (!text)
-    return false;
   if (typeof template === 'string')
     return text === template;
   return !!text.match(new RegExp(template.pattern));
@@ -364,7 +362,7 @@ function cachedRegex(template: aria.AriaTextValue): RegExp | null {
     return (template as any)[cachedRegexSymbol];
 
   const { raw } = template;
-  const canBeRegex = raw.startsWith('/') && raw.endsWith('/') && raw.length > 1;
+  const canBeRegex = !template.literal && raw.startsWith('/') && raw.endsWith('/') && raw.length > 1;
   let regex: RegExp | null;
   try {
     regex = canBeRegex ? new RegExp(raw.slice(1, -1)) : null;
@@ -407,6 +405,8 @@ function matchesNode(node: aria.AriaNode | string, template: aria.AriaTemplateNo
     return false;
 
   if (template.role !== 'fragment' && template.role !== node.role)
+    return false;
+  if (template.active !== undefined && template.active !== node.active)
     return false;
   if (template.checked !== undefined && template.checked !== node.checked)
     return false;

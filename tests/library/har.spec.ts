@@ -239,13 +239,18 @@ it('HA-013 should include cookies', async ({ contextFactory, server }, testInfo)
   ]);
 });
 
-it('HA-014 should include set-cookies', async ({ contextFactory, server }, testInfo) => {
+it('HA-014 should include set-cookies', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44808' },
+}, async ({ contextFactory, server }, testInfo) => {
   const { page, getLog } = await pageWithHar(contextFactory, testInfo);
   server.setRoute('/empty.html', (req, res) => {
     res.setHeader('Set-Cookie', [
       'name1=value1; HttpOnly',
       'name2="value2"',
-      'name3=value4; Path=/; Domain=example.com; Max-Age=1500',
+      'name3=value4; Path=/; Domain=example.com; Max-Age=1500; Expires=Wed, 01 Jan 2020 00:00:00 GMT',
+      'name4=value4; Expires=Wed, 01 Jan 2020 00:00:00 GMT; Max-Age=1500',
+      'name5=value5; Max-Age=',
+      'name6=value6; Max-Age=invalid; Expires=Wed, 01 Jan 2020 00:00:00 GMT',
     ]);
     res.end();
   });
@@ -255,6 +260,9 @@ it('HA-014 should include set-cookies', async ({ contextFactory, server }, testI
   expect(cookies[0]).toEqual({ name: 'name1', value: 'value1', httpOnly: true });
   expect(cookies[1]).toEqual({ name: 'name2', value: '"value2"' });
   expect(new Date(cookies[2].expires!).valueOf()).toBeGreaterThan(Date.now());
+  expect(new Date(cookies[3].expires!).valueOf()).toBeGreaterThan(Date.now());
+  expect(cookies[4]).toEqual({ name: 'name5', value: 'value5' });
+  expect(cookies[5]).toEqual({ name: 'name6', value: 'value6', expires: '2020-01-01T00:00:00.000Z' });
 });
 
 it('HA-015 should include set-cookies without equals sign as nameless', {
@@ -515,11 +523,32 @@ it('HA-029 should work with gzip compression', async ({ contextFactory, server, 
   expect(log.entries[0].response.content.compression).toBeGreaterThan(4000);
 });
 
-it('HA-030 should calculate time', async ({ contextFactory, server }, testInfo) => {
+it('HA-030 should calculate time', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44807' },
+}, async ({ contextFactory, server }, testInfo) => {
   const { page, getLog } = await pageWithHar(contextFactory, testInfo);
   await page.goto(server.PREFIX + '/har.html');
   const log = await getLog();
-  expect(log.entries[0].time).toBeGreaterThan(0);
+  const { time, timings: { blocked, dns, connect, send, wait, receive, ssl } } = log.entries[0];
+  expect(time).toBeGreaterThan(0);
+  expect.soft(ssl).toBe(-1);
+  expect(time).toBeCloseTo([blocked, dns, connect, send, wait, receive].reduce<number>((total, value) => total + Math.max(value ?? 0, 0), 0), 5);
+});
+
+it('HA-117 should calculate HTTPS time', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44807' },
+}, async ({ contextFactory, httpsServer }, testInfo) => {
+  const { page, getLog } = await pageWithHar(contextFactory, testInfo);
+  const response = await page.goto(httpsServer.EMPTY_PAGE);
+  const log = await getLog();
+  const { time, timings: { blocked, dns, connect, send, wait, receive, ssl } } = log.entries[0];
+  if (response!.request().timing().secureConnectionStart === -1) {
+    expect(ssl).toBe(-1);
+  } else {
+    expect(ssl).toBeGreaterThan(0);
+    expect(connect).toBeGreaterThanOrEqual(ssl);
+  }
+  expect(time).toBeCloseTo([blocked, dns, connect, send, wait, receive].reduce<number>((total, value) => total + Math.max(value ?? 0, 0), 0), 5);
 });
 
 it('HA-031 should return receive time', async ({ contextFactory, server }, testInfo) => {
@@ -1185,7 +1214,9 @@ it.describe('tracing.startHar', () => {
     expect(log.entries[0].request.bodySize).toBe(-1);
   });
 
-  it('HA-061 should record a HAR for a context APIRequestContext', async ({ contextFactory, server }, testInfo) => {
+  it('HA-061 should record a HAR for a context APIRequestContext', {
+    annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44807' },
+  }, async ({ contextFactory, server }, testInfo) => {
     const context = await contextFactory();
     const harPath = testInfo.outputPath('request.har');
     await context.request.tracing.startHar(harPath);
@@ -1238,6 +1269,12 @@ it.describe('tracing.startHar', () => {
       ssl: expect.any(Number),
       wait: expect.any(Number),
     }));
+    const { blocked, dns, connect, send, wait, receive } = entry.timings;
+    expect.soft(entry.time).toBeCloseTo([blocked, dns, connect, send, wait, receive].reduce<number>((total, value) => total + Math.max(value ?? 0, 0), 0), 5);
+    const timing = response.timing();
+    expect.soft(connect).toBeCloseTo(timing.connectEnd - timing.connectStart, 5);
+    expect.soft(send + wait).toBeCloseTo(timing.responseStart - timing.requestStart, 5);
+    expect(entry.time).toBeCloseTo(timing.responseEnd, 5);
 
     expect(entry.serverIPAddress).toBeDefined();
     expect(entry._serverPort).toEqual(server.PORT);

@@ -145,6 +145,20 @@ test('AR-116 should match regex', async ({ page }) => {
   }
 });
 
+test('AR-179 should distinguish empty and omitted accessible names', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44818' } }, async ({ page }) => {
+  await page.setContent('<button>Send</button><button></button>');
+  const named = page.getByRole('button', { name: 'Send' });
+  const unnamed = page.getByRole('button', { name: '', exact: true });
+
+  await expect(named).toMatchAriaSnapshot('- button');
+  await expect(unnamed).toMatchAriaSnapshot('- button');
+  await expect.soft(named).not.toMatchAriaSnapshot('- button ""', { timeout: 500 });
+  await expect(unnamed).toMatchAriaSnapshot('- button ""');
+  await expect.soft(unnamed).toMatchAriaSnapshot('- button /^$/', { timeout: 500 });
+  await expect(named).not.toMatchAriaSnapshot('- button /^$/');
+  await expect(unnamed).not.toMatchAriaSnapshot('- button /.+/');
+});
+
 test('AR-117 should allow text nodes', async ({ page }) => {
   await page.setContent(`
     <h1>Microsoft</h1>
@@ -209,6 +223,19 @@ test('AR-119 checked attribute', async ({ page }) => {
     `, { timeout: 1000 }).catch(e => e);
     expect(stripAnsi(e.message)).toContain(' attribute must be a boolean or "mixed"');
   }
+});
+
+test('AR-178 active attribute', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44797' } }, async ({ page }) => {
+  await page.setContent('<button>Save</button><button>Cancel</button>');
+  const save = page.getByRole('button', { name: 'Save' });
+  await save.focus();
+  await expect(save).toMatchAriaSnapshot('- button "Save" [active]');
+  await expect(save).toMatchAriaSnapshot('- button "Save" [active=true]');
+
+  await page.getByRole('button', { name: 'Cancel' }).focus();
+  await expect(save).not.toBeFocused();
+  await expect(save).toMatchAriaSnapshot('- button "Save" [active=false]');
+  await expect(save).not.toMatchAriaSnapshot('- button "Save" [active]', { timeout: 500 });
 });
 
 test('AR-120 disabled attribute', async ({ page }) => {

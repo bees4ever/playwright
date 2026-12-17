@@ -94,7 +94,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `MC` | Multiple clients | `library/multiclient` |
 | `MO` | Mouse | `page/{page-mouse, wheel}` |
 | `NA` | Navigation | `page/{page-goto, page-navigation, page-history, page-event-load}`<br>`library/browsercontext-base-url` |
-| `NE` | Network | `page/{page-network-request, page-network-response, page-network-sizes, page-network-idle, page-event-network, page-event-request, network-post-data, page-set-extra-http-headers}`<br>`library/{browsercontext-set-extra-http-headers, browsercontext-network-event, network-timeout, resource-timing, ignorehttpserrors}` |
+| `NE` | Network | `page/{page-network-request, page-network-response, page-network-sizes, page-network-idle, page-event-network, page-event-request, network-post-data, page-set-extra-http-headers}`<br>`library/{browsercontext-set-extra-http-headers, browsercontext-network-event, network-timeout, resource-timing, ignorehttpserrors}`<br>`library/unit/helper` |
 | `OO` | OOPIF | `library/chromium/oopif` |
 | `PA` | Page | `page/{page-basic, page-set-content, page-transition}`<br>`library/page-close` |
 | `PC` | Playwright client | `library/playwright-client` |
@@ -144,7 +144,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-001` | `page/page-aria-snapshot.spec.ts` | should snapshot |
 | `AR-002` | `page/page-aria-snapshot.spec.ts` | should snapshot list |
 | `AR-003` | `page/page-aria-snapshot.spec.ts` | should snapshot list with accessible name |
-| `AR-004` | `page/page-aria-snapshot.spec.ts` | should quote names that look like regexes |
+| `AR-004` | `page/page-aria-snapshot.spec.ts` | should quote names and properties that look like regexes |
 | `AR-005` | `page/page-aria-snapshot.spec.ts` | should snapshot complex |
 | `AR-006` | `page/page-aria-snapshot.spec.ts` | should allow text nodes |
 | `AR-007` | `page/page-aria-snapshot.spec.ts` | should snapshot details visibility |
@@ -314,6 +314,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-175` | `page/to-match-aria-snapshot.spec.ts` | should match placeholder |
 | `AR-176` | `page/to-match-aria-snapshot.spec.ts` | should report unknown property |
 | `AR-177` | `library/role-utils.spec.ts` | should fall back to aria-label when aria-labelledby gives only whitespace |
+| `AR-178` | `page/to-match-aria-snapshot.spec.ts` | active attribute |
+| `AR-179` | `page/to-match-aria-snapshot.spec.ts` | should distinguish empty and omitted accessible names |
 
 ### AT — Add script and style tags
 
@@ -3198,6 +3200,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `HA-114` | `library/browsercontext-har.spec.ts` | should reject a malformed har.zip |
 | `HA-115` | `library/har.spec.ts` | tracing.startHar › should wait for response bodies added while flushing |
 | `HA-116` | `library/har.spec.ts` | should read two-digit Expires year in set-cookies |
+| `HA-117` | `library/har.spec.ts` | should calculate HTTPS time |
 
 ### HE — Headful
 
@@ -4071,6 +4074,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `NE-145` | `page/page-network-response.spec.ts` | should return source for a module script loaded from cache |
 | `NE-146` | `page/page-network-request.spec.ts` | should report cookie header when a route that does not match is registered |
 | `NE-147` | `page/page-event-network.spec.ts` | should close WebSocket when the page navigates |
+| `NE-148` | `library/unit/helper.spec.ts` | should truncate large resource timings without integer overflow |
 
 ### OO — OOPIF
 
@@ -4245,6 +4249,9 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `PO-028` | `library/popup.spec.ts` | should not throw when click closes popup |
 | `PO-029` | `library/popup.spec.ts` | should load subresources of an about:blank popup when the opener has routes |
 | `PO-030` | `page/page-event-popup.spec.ts` | should finish loading after opening a popup while a cross-site iframe is loading |
+| `PO-031` | `library/popup.spec.ts` | should not throw when keyup closes popup |
+| `PO-032` | `library/popup.spec.ts` | should not throw when {Enter, Space} clicks a button that closes popup *(2 copies)* |
+| `PO-033` | `library/popup.spec.ts` | should throw when the first click of dblclick closes popup |
 
 ### PR — Proxy
 
@@ -5129,6 +5136,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | ID | File | Title |
 |---|---|---|
 | `TO-001` | `library/unit/timeout-runner.spec.ts` | raceAgainstDeadline should not emit TimeoutNegativeWarning for a passed deadline |
+| `TO-002` | `library/unit/timeout-runner.spec.ts` | should cap the deadline at the Node.js timer limit |
 
 ### TR — Tracing
 
@@ -5550,6 +5558,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `WA-134` | `page/page-wait-for-response.spec.ts` | should work with async predicate |
 | `WA-135` | `page/page-wait-for-response.spec.ts` | sync predicate should be only called once |
 | `WA-136` | `page/page-wait-for-response.spec.ts` | should work with no timeout |
+| `WA-137` | `page/page-wait-for-function.spec.ts` | should not overflow a long waitForTimeout |
 
 ### WM — WebMCP
 

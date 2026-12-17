@@ -27,7 +27,7 @@ import { isTextualMimeType } from '@isomorphic/mimeType';
 import { urlMatches } from '@isomorphic/urlMatch';
 import { getPlaywrightVersion } from '../userAgent';
 import { BrowserContext } from '../browserContext';
-import { parseCookieDate, parseCookieNameValue } from '../cookieStore';
+import { parseCookieNameValue, parseRawCookie } from '../cookieStore';
 import { APIRequestContext } from '../fetch';
 import { Frame } from '../frames';
 import { helper } from '../helper';
@@ -614,7 +614,7 @@ export class HarTracer {
       }
       const dns = timing.domainLookupEnd !== -1 ? helper.millisToRoundishMillis(timing.domainLookupEnd - timing.domainLookupStart) : -1;
       const connect = timing.connectEnd !== -1 ? helper.millisToRoundishMillis(timing.connectEnd - timing.connectStart) : -1;
-      const ssl = timing.connectEnd !== -1 ? helper.millisToRoundishMillis(timing.connectEnd - timing.secureConnectionStart) : -1;
+      const ssl = timing.connectEnd !== -1 && timing.secureConnectionStart !== -1 ? helper.millisToRoundishMillis(timing.connectEnd - timing.secureConnectionStart) : -1;
       const wait = timing.responseStart !== -1 ? helper.millisToRoundishMillis(timing.responseStart - timing.requestStart) : -1;
       const receive = -1;
 
@@ -655,9 +655,10 @@ export class HarTracer {
 
   private _computeHarEntryTotalTime(harEntry: har.Entry) {
     harEntry.time = [
+      harEntry.timings.blocked,
       harEntry.timings.dns,
       harEntry.timings.connect,
-      harEntry.timings.ssl,
+      harEntry.timings.send,
       harEntry.timings.wait,
       harEntry.timings.receive
     ].reduce((pre, cur) => (cur || -1) > 0 ? cur! + pre! : pre, 0)!;
@@ -792,6 +793,9 @@ function createHarEntry(pageRef: string | undefined, method: string, url: URL, f
 function parseCookie(c: string): har.Cookie {
   const [nameValue, ...attributes] = c.split(/; */);
   const cookie: har.Cookie = parseCookieNameValue(nameValue);
+  const expires = parseRawCookie(c)?.expires;
+  if (expires !== undefined)
+    cookie.expires = safeDateToISOString(expires * 1000);
   for (const pair of attributes) {
     const indexOfEquals = pair.indexOf('=');
     const name = indexOfEquals !== -1 ? pair.substr(0, indexOfEquals).trim() : pair.trim();
@@ -800,14 +804,8 @@ function parseCookie(c: string): har.Cookie {
       case 'domain':
         cookie.domain = value;
         break;
-      case 'expires':
-        cookie.expires = safeDateToISOString(parseCookieDate(value));
-        break;
       case 'httponly':
         cookie.httpOnly = true;
-        break;
-      case 'max-age':
-        cookie.expires = safeDateToISOString(Date.now() + (+value) * 1000);
         break;
       case 'path':
         cookie.path = value;

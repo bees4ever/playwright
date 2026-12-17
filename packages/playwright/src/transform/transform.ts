@@ -158,7 +158,7 @@ export function resolveHook(filename: string, specifier: string): string | undef
    * https://www.typescriptlang.org/docs/handbook/modules/reference.html#paths-should-not-point-to-monorepo-packages-or-node_modules-packages
    * However, if path-mapping doesn't yield a result, TypeScript falls back to the default resolution through node_modules.
    */
-  const isTypeScript = filename.endsWith('.ts') || filename.endsWith('.tsx');
+  const isTypeScript = filename.endsWith('.ts') || filename.endsWith('.tsx') || filename.endsWith('.mts') || filename.endsWith('.cts');
   const tsconfigs = loadAndValidateTsconfigsForFile(filename);
   for (const tsconfig of tsconfigs) {
     if (!isTypeScript && !tsconfig.allowJs)
@@ -191,7 +191,8 @@ export function resolveHook(filename: string, specifier: string): string | undef
         matchedPartOfSpecifier = specifier;
       }
 
-      if (keyPrefix.length <= longestPrefixLength)
+      const prefixLength = key.includes('*') ? keyPrefix.length : Infinity;
+      if (prefixLength <= longestPrefixLength)
         continue;
 
       for (const value of values) {
@@ -201,7 +202,7 @@ export function resolveHook(filename: string, specifier: string): string | undef
         candidate = path.resolve(tsconfig.pathsBase!, candidate);
         const existing = resolveImportSpecifierAfterMapping(candidate, true);
         if (existing) {
-          longestPrefixLength = keyPrefix.length;
+          longestPrefixLength = prefixLength;
           pathMatchedByLongestPrefix = existing;
           break;
         }
