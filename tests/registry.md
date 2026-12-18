@@ -624,6 +624,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BT-108` | `library/browsertype-connect.spec.ts` | run-server should accept only the Host headers from --allowed-hosts |
 | `BT-109` | `library/webkit/launcher.spec.ts` | should {include, skip} links when tabbing on the initial page of a persistent context *(2 copies)* |
 | `BT-110` | `library/webkit/launcher.spec.ts` | should tab through buttons and links when the browser opts in |
+| `BT-111` | `library/browsertype-connect.spec.ts` | should only listen for exposed network connections on loopback |
 
 ### BU — Before unload
 
@@ -1529,6 +1530,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CR-046` | `library/chromium/disable-web-security.spec.ts` | test init script w/ --disable-web-security |
 | `CR-047` | `library/chromium/chromium.spec.ts` | should open a page in the background |
 | `CR-048` | `library/chromium/chromium.spec.ts` | should emit console messages from service worker with a page listener only |
+| `CR-049` | `library/chromium/extensions.spec.ts` | MV3 › should inspect WebSockets in extension service workers |
 
 ### CS — CSP
 
@@ -2089,6 +2091,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `ER-020` | `library/page-event-crash.spec.ts` | should be able to close page after crash |
 | `ER-021` | `library/page-event-crash.spec.ts` | should reject in-flight worker.evaluate when page crashes |
 | `ER-022` | `page/page-event-pageerror.spec.ts` | should not fire for a caught fetch rejected by a pending navigation |
+| `ER-023` | `library/page-event-crash.spec.ts` | should report navigation after a crash |
+| `ER-024` | `library/page-event-crash.spec.ts` | should remove child frames after a crash |
 
 ### ES — Eval on selector
 
@@ -4075,6 +4079,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `NE-146` | `page/page-network-request.spec.ts` | should report cookie header when a route that does not match is registered |
 | `NE-147` | `page/page-event-network.spec.ts` | should close WebSocket when the page navigates |
 | `NE-148` | `library/unit/helper.spec.ts` | should truncate large resource timings without integer overflow |
+| `NE-149` | `page/page-network-response.spec.ts` | should finish when the page aborts a streaming response |
+| `NE-150` | `page/page-network-response.spec.ts` | should not split set-cookie headers at a comma inside the value |
 
 ### OO — OOPIF
 
@@ -4252,6 +4258,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `PO-031` | `library/popup.spec.ts` | should not throw when keyup closes popup |
 | `PO-032` | `library/popup.spec.ts` | should not throw when {Enter, Space} clicks a button that closes popup *(2 copies)* |
 | `PO-033` | `library/popup.spec.ts` | should throw when the first click of dblclick closes popup |
+| `PO-034` | `library/popup.spec.ts` | should not throw when keydown closes popup |
+| `PO-035` | `library/popup.spec.ts` | should throw when typing the first character closes popup |
 
 ### PR — Proxy
 
@@ -5662,3 +5670,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `WS-039` | `library/route-web-socket.spec.ts` | should expose protocols to the route handler |
 | `WS-040` | `library/route-web-socket.spec.ts` | should expose protocols on server-side route |
 | `WS-041` | `library/web-socket.spec.ts` | should navigate while an iframe opens WebSockets |
+| `WS-042` | `library/web-socket.spec.ts` | {dedicated, service} worker WebSockets › should inspect text and binary frames and closure *(2 copies)* |
+| `WS-043` | `library/web-socket.spec.ts` | {dedicated, service} worker WebSockets › should inspect connection errors *(2 copies)* |
+| `WS-044` | `library/web-socket.spec.ts` | {dedicated, service} worker WebSockets › should wait for frames and reject waits when the owner closes *(2 copies)* |
+| `WS-045` | `library/web-socket.spec.ts` | should close dedicated worker WebSocket on {terminate, navigation} *(2 copies)* |

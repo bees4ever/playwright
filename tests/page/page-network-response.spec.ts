@@ -145,6 +145,27 @@ it('NE-037 should wait until response completes', async ({ page, server }) => {
   expect(await responseText).toBe('hello world!');
 });
 
+it('NE-149 should finish when the page aborts a streaming response', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/44843' },
+}, async ({ page, server }) => {
+  server.setRoute('/stream', (req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.write('first chunk');
+  });
+  await page.goto(server.EMPTY_PAGE);
+  const responsePromise = page.waitForResponse(server.PREFIX + '/stream');
+  const failedPromise = page.waitForEvent('requestfailed');
+  await page.evaluate(async () => {
+    const controller = new AbortController();
+    const response = await fetch('/stream', { signal: controller.signal });
+    await response.body.getReader().read();
+    controller.abort();
+  });
+  const response = await responsePromise;
+  expect(await failedPromise).toBe(response.request());
+  expect(await response.finished()).toBe(null);
+});
+
 it('NE-038 should return json', async ({ page, server }) => {
   const response = await page.goto(server.PREFIX + '/simple.json');
   expect(await response.json()).toEqual({ foo: 'bar' });
@@ -258,6 +279,24 @@ it('NE-044 should report multiple set-cookie headers', async ({ page, server, is
   expect(await response.headerValue('not-there')).toEqual(null);
   expect(await response.headerValue('set-cookie')).toEqual('a=b\nc=d');
   expect(await response.headerValues('set-cookie')).toEqual(['a=b', 'c=d']);
+});
+
+it('NE-150 should not split set-cookie headers at a comma inside the value', async ({ page, server, isElectron, browserMajorVersion }) => {
+  it.skip(isElectron && browserMajorVersion < 99, 'This needs Chromium >= 99');
+
+  const cookies = [
+    'a=b; Expires=Wed, 21 Oct 2037 07:28:00 GMT; Path=/',
+    'c=d, e',
+    'f=g; Expires=Wed, 21 Oct 2037 07:28:00 GMT',
+  ];
+  server.setRoute('/headers', (req, res) => {
+    res.writeHead(200, { 'Set-Cookie': cookies });
+    res.end();
+  });
+
+  const response = await page.goto(server.PREFIX + '/headers');
+  expect(await response.headerValues('set-cookie')).toEqual(cookies);
+  expect(await response.headerValue('set-cookie')).toBe(cookies.join('\n'));
 });
 
 it('NE-045 should behave the same way for headers and allHeaders', async ({ page, server, browserName, platform }) => {
