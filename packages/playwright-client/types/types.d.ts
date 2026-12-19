@@ -4633,6 +4633,11 @@ export interface Page {
      * written to disk when
      * [browserContext.close([options])](https://playwright.dev/docs/api/class-browsercontext#browser-context-close) is
      * called.
+     *
+     * Only requests that reach this handler in the route chain are recorded. Requests handled by another route before
+     * reaching this handler are not recorded. See
+     * [route.fallback([options])](https://playwright.dev/docs/api/class-route#route-fallback) for the order of the
+     * handlers.
      */
     update?: boolean;
 
@@ -10683,6 +10688,11 @@ export interface BrowserContext {
      * written to disk when
      * [browserContext.close([options])](https://playwright.dev/docs/api/class-browsercontext#browser-context-close) is
      * called.
+     *
+     * Only requests that reach this handler in the route chain are recorded. Requests handled by another route before
+     * reaching this handler are not recorded. See
+     * [route.fallback([options])](https://playwright.dev/docs/api/class-route#route-fallback) for the order of the
+     * handlers.
      */
     update?: boolean;
 
@@ -10938,6 +10948,12 @@ export interface BrowserContext {
       }>;
     }>;
   }): Promise<void>;
+
+  /**
+   * Changes the user agent for all existing pages and pages created later in this browser context.
+   * @param userAgent The user agent to use in this browser context.
+   */
+  setUserAgent(userAgent: string): Promise<void>;
 
   /**
    * Returns storage state for this browser context, contains current cookies, local storage snapshot, IndexedDB
@@ -12126,6 +12142,11 @@ export interface Browser {
    * [browser.bind(title[, options])](https://playwright.dev/docs/api/class-browser#browser-bind).
    */
   unbind(): Promise<void>;
+
+  /**
+   * Returns the browser's default user agent. This value is not affected by user agent overrides in browser contexts.
+   */
+  userAgent(): string;
 
   /**
    * Returns the browser version.

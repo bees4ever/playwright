@@ -316,6 +316,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-177` | `library/role-utils.spec.ts` | should fall back to aria-label when aria-labelledby gives only whitespace |
 | `AR-178` | `page/to-match-aria-snapshot.spec.ts` | active attribute |
 | `AR-179` | `page/to-match-aria-snapshot.spec.ts` | should distinguish empty and omitted accessible names |
+| `AR-180` | `page/page-aria-snapshot-json.spec.ts` | should snapshot boxes when the frame has no bounding box |
 
 ### AT — Add script and style tags
 
@@ -2093,6 +2094,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `ER-022` | `page/page-event-pageerror.spec.ts` | should not fire for a caught fetch rejected by a pending navigation |
 | `ER-023` | `library/page-event-crash.spec.ts` | should report navigation after a crash |
 | `ER-024` | `library/page-event-crash.spec.ts` | should remove child frames after a crash |
+| `ER-025` | `page/page-event-pageerror.spec.ts` | should capture ten frames for cross-origin errors |
 
 ### ES — Eval on selector
 
@@ -3205,6 +3207,12 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `HA-115` | `library/har.spec.ts` | tracing.startHar › should wait for response bodies added while flushing |
 | `HA-116` | `library/har.spec.ts` | should read two-digit Expires year in set-cookies |
 | `HA-117` | `library/har.spec.ts` | should calculate HTTPS time |
+| `HA-118` | `library/browsercontext-har.spec.ts` | should only update har for requests reaching the page route |
+| `HA-119` | `library/browsercontext-har.spec.ts` | should update and replay a mock after the har route |
+| `HA-120` | `library/browsercontext-har.spec.ts` | should update and replay har with fallback URL and header overrides |
+| `HA-121` | `library/browsercontext-har.spec.ts` | should update and replay har redirect chains |
+| `HA-122` | `library/browsercontext-har.spec.ts` | should only update context har for requests falling back from page routes |
+| `HA-123` | `library/browsercontext-har.spec.ts` | should not attach request bodies for requests bypassing the har route |
 
 ### HE — Headful
 
@@ -5367,6 +5375,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `UA-005` | `library/browsercontext-user-agent.spec.ts` | custom user agent for download |
 | `UA-006` | `library/browsercontext-user-agent.spec.ts` | should work for navigator.userAgentData and sec-ch-ua headers |
 | `UA-007` | `library/browsercontext-user-agent.spec.ts` | should preserve custom user agent in route.fetch |
+| `UA-008` | `library/browsercontext-user-agent.spec.ts` | should change user agent for existing and new pages |
 
 ### VI — Video
 

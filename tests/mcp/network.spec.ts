@@ -207,12 +207,27 @@ test('browser_network_requests numbers requests with stable indexes', { annotati
   });
 });
 
-test('browser_network_requests all option', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/1909' } }, async ({ client, server }) => {
+test('browser_network_requests all option', {
+  annotation: [
+    { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/1909' },
+    { type: 'issue', description: 'https://github.com/microsoft/playwright-mcp/issues/1919' },
+  ],
+}, async ({ client, server }) => {
   server.setContent('/api/page1', 'page1', 'text/plain');
   server.setContent('/api/page2', 'page2', 'text/plain');
+  server.setRoute('/no-content', (_, response) => {
+    response.writeHead(204);
+    response.end();
+  });
 
   await client.callTool({ name: 'browser_navigate', arguments: { url: server.EMPTY_PAGE } });
   await client.callTool({ name: 'browser_evaluate', arguments: { function: `async () => { await fetch('/api/page1'); }` } });
+  await client.callTool({ name: 'browser_navigate', arguments: { url: server.PREFIX + '/no-content' } });
+  expect(await client.callTool({
+    name: 'browser_network_requests',
+  })).toHaveResponse({
+    result: expect.stringContaining(`${server.PREFIX}/api/page1 => [200] OK`),
+  });
   await client.callTool({ name: 'browser_navigate', arguments: { url: server.EMPTY_PAGE + '?page=2' } });
   await client.callTool({ name: 'browser_evaluate', arguments: { function: `async () => { await fetch('/api/page2'); }` } });
 
@@ -240,7 +255,7 @@ test('browser_network_requests all option', { annotation: { type: 'issue', descr
     name: 'browser_network_requests',
     arguments: { static: true },
   })).toHaveResponse({
-    result: `5. [GET] ${server.EMPTY_PAGE} => [200] OK`,
+    result: `6. [GET] ${server.EMPTY_PAGE} => [200] OK`,
   });
   expect(await client.callTool({
     name: 'browser_network_requests',
@@ -260,10 +275,8 @@ test('browser_network_requests includes service worker requests', async ({ clien
   const response = parseResponse(await client.callTool({
     name: 'browser_network_requests',
   }));
-  expect(response.result).toMatch(new RegExp([
-    String.raw`^\d+\. \[GET\] ${escapeRegExp(`${prefix}/data.json`)} => \[200\] OK`,
-    String.raw`\d+\. \[GET\] ${escapeRegExp(`${server.PREFIX}/simple.json`)} => \[200\] OK \(service worker\)$`,
-  ].join('\n'), 'm'));
+  expect(response.result).toMatch(new RegExp(String.raw`^\d+\. \[GET\] ${escapeRegExp(`${prefix}/data.json`)} => \[200\] OK$`, 'm'));
+  expect(response.result).toMatch(new RegExp(String.raw`^\d+\. \[GET\] ${escapeRegExp(`${server.PREFIX}/simple.json`)} => \[200\] OK \(service worker\)$`, 'm'));
 });
 
 test('browser_network_requests does not number service worker requests of other origins', async ({ client, server, mcpBrowser }) => {

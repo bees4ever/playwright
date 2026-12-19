@@ -584,6 +584,7 @@ class FrameSession {
       this._client.send('Log.enable', {}),
       lifecycleEventsEnabled = this._client.send('Page.setLifecycleEventsEnabled', { enabled: true }),
       this._client.send('Runtime.enable', {}),
+      this._client.send('Runtime.setMaxCallStackSizeToCapture', { size: 10 }),
       this._client.send('Page.addScriptToEvaluateOnNewDocument', {
         source: '',
         worldName: this._crPage.utilityWorldName,
@@ -647,6 +648,7 @@ class FrameSession {
           break;
         await this._client._sendMayFail('Runtime.disable');
         await this._client._sendMayFail('Runtime.enable');
+        await this._client._sendMayFail('Runtime.setMaxCallStackSizeToCapture', { size: 10 });
         await new Promise(f => setTimeout(f, 250));
       }
     }
@@ -894,6 +896,7 @@ class FrameSession {
       worker.workerScriptLoaded();
     // This might fail if the target is closed before we initialize.
     void session._sendMayFail('Runtime.enable');
+    void session._sendMayFail('Runtime.setMaxCallStackSizeToCapture', { size: 10 });
     // Dedicated workers inherit the user agent, but not the Accept-Language and
     // navigator.languages that the page's user agent override sets from the locale.
     const options = this._crPage._browserContext._options;
@@ -1248,13 +1251,13 @@ class FrameSession {
     return frameId;
   }
 
-  async _getBoundingBox(handle: dom.ElementHandle): Promise<types.Rect | null> {
+  async _getBoundingBox(handle: dom.ElementHandle, box: 'border' | 'content' = 'border'): Promise<types.Rect | null> {
     const result = await this._client._sendMayFail('DOM.getBoxModel', {
       objectId: handle._objectId
     });
     if (!result)
       return null;
-    const quad = result.model.border;
+    const quad = result.model[box];
     const x = Math.min(quad[0], quad[2], quad[4], quad[6]);
     const y = Math.min(quad[1], quad[3], quad[5], quad[7]);
     const width = Math.max(quad[0], quad[2], quad[4], quad[6]) - x;
@@ -1272,8 +1275,7 @@ class FrameSession {
     if (frame === this._page.mainFrame())
       return { x: 0, y: 0 };
     using element = await frame.frameElement(nullProgress);
-    const box = await element.boundingBox(nullProgress);
-    return box;
+    return await this._crPage._sessionForFrame(element._context.frame)._getBoundingBox(element, 'content');
   }
 
   async _scrollRectIntoViewIfNeeded(handle: dom.ElementHandle, rect?: types.Rect): Promise<'error:notvisible' | 'error:notconnected' | 'done'> {

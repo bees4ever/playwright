@@ -35,7 +35,7 @@ import { TargetClosedError, parseError } from './errors';
 import { Events } from './events';
 import { APIRequestContext } from './fetch';
 import { Frame } from './frame';
-import { HarRouter } from './harRouter';
+import { HarRouter, createHarUpdateHandler } from './harRouter';
 import { assertEvaluateOptions } from './jsHandle';
 import * as network from './network';
 import { BindingCall, Page, addInitScriptWithExposedFunctions } from './page';
@@ -354,6 +354,11 @@ export class BrowserContext extends ChannelOwner<channels.BrowserContextChannel>
     await this._channel.setExtraHTTPHeaders({ headers: headersObjectToArray(headers) }, kNoTimeout);
   }
 
+  async setUserAgent(userAgent: string): Promise<void> {
+    await this._channel.setUserAgent({ userAgent }, kNoTimeout);
+    this._options.userAgent = userAgent;
+  }
+
   async setOffline(offline: boolean): Promise<void> {
     await this._channel.setOffline({ offline }, kNoTimeout);
   }
@@ -407,7 +412,7 @@ export class BrowserContext extends ChannelOwner<channels.BrowserContextChannel>
     if (!localUtils)
       throw new Error('Route from har is not supported in thin clients');
     if (options.update) {
-      await this.tracing._recordIntoHAR(har, null, options);
+      await this.route(options.url || '**/*', await createHarUpdateHandler(this.tracing, har, null, options));
       return;
     }
     const harRouter = await HarRouter.create(localUtils, har, options.notFound || 'abort', { urlMatch: options.url });

@@ -1295,6 +1295,8 @@ Defaults to abort.
 
 If specified, updates the given HAR with the actual network information instead of serving from file. The file is written to disk when [`method: BrowserContext.close`] is called.
 
+Only requests that reach this handler in the route chain are recorded. Requests handled by another route before reaching this handler are not recorded. See [`method: Route.fallback`] for the order of the handlers.
+
 ### option: BrowserContext.routeFromHAR.url
 * since: v1.23
 - `url` <[string]|[RegExp]>
@@ -1650,6 +1652,17 @@ await context.SetStorageStateAsync("state.json");
 ### param: BrowserContext.setStorageState.storageState = %%-csharp-java-context-option-storage-state-path-%%
 * since: v1.59
 * langs: csharp, java
+
+## async method: BrowserContext.setUserAgent
+* since: v1.67
+
+Changes the user agent for all existing pages and pages created later in this browser context.
+
+### param: BrowserContext.setUserAgent.userAgent
+* since: v1.67
+- `userAgent` <[string]>
+
+The user agent to use in this browser context.
 
 ## property: BrowserContext.tracing
 * since: v1.12
