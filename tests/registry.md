@@ -794,6 +794,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CD-056` | `library/chromium/connect-over-cdp.spec.ts` | should respect the test id attribute in strict mode errors |
 | `CD-057` | `library/chromium/connect-over-cdp.spec.ts` | should connect to an existing page that activated a prerender |
 | `CD-058` | `library/chromium/connect-over-cdp.spec.ts` | should click in a background page with noDefaults |
+| `CD-059` | `library/chromium/connect-over-cdp.spec.ts` | should not attribute a child frame request to the main frame when connecting to a busy page |
 
 ### CF — Code frame
 
@@ -5616,6 +5617,18 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `WM-013` | `library/webmcp.spec.ts` | should call same-name tools in their own frame |
 | `WM-014` | `library/webmcp.spec.ts` | should list and call tools in cross-origin and nested frames |
 | `WM-015` | `library/webmcp-disabled.spec.ts` | should throw when the browser was launched without WebMCP |
+| `WM-016` | `library/webmcp.spec.ts` | WebMCP events › should emit toolsupdated during page load |
+| `WM-017` | `library/webmcp.spec.ts` | WebMCP events › should emit toolsupdated without listing tools first |
+| `WM-018` | `library/webmcp.spec.ts` | WebMCP events › should emit toolsupdated when a tool is removed |
+| `WM-019` | `library/webmcp.spec.ts` | WebMCP events › should track tools registered again under the same name |
+| `WM-020` | `library/webmcp.spec.ts` | WebMCP events › should reset tools on navigation without emitting toolsupdated |
+| `WM-021` | `library/webmcp.spec.ts` | WebMCP events › should scope events to same-origin frames |
+| `WM-022` | `library/webmcp.spec.ts` | WebMCP events › should scope events to cross-origin frames |
+| `WM-023` | `library/webmcp.spec.ts` | WebMCP events › should emit toolsupdated for declarative tools |
+| `WM-024` | `library/webmcp.spec.ts` | WebMCP events › should emit toolsupdated when declarative tools are removed |
+| `WM-025` | `library/webmcp.spec.ts` | WebMCP events › should subscribe only while tool event listeners are present |
+| `WM-026` | `library/webmcp.spec.ts` | WebMCP events › should keep events in one frame when another frame removes its listener |
+| `WM-027` | `library/webmcp.spec.ts` | WebMCP events › should emit toolsupdated in a cross-origin frame attached after subscribing |
 
 ### WO — Workers
 
