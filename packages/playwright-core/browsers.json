@@ -31,13 +31,17 @@
         "mac14-arm64": "2251"
       },
       "browserVersion": "27.2",
+      "repository": "https://github.com/WebKit/WebKit",
       "baseHash": "d0e8a3a41a4bcd70b457466fa332d8ec11a5502e",
+      "canonicalRevision": "331545",
       "title": "WebKit"
     },
     {
       "name": "ffmpeg",
-      "revision": "1013",
-      "installByDefault": true
+      "revision": "1014",
+      "installByDefault": true,
+      "repository": "https://github.com/FFmpeg/FFmpeg",
+      "baseHash": "74e4393595cf2b5857f0da925c4e0dd74ea306e5"
     },
     {
       "name": "winldd",

@@ -317,6 +317,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-178` | `page/to-match-aria-snapshot.spec.ts` | active attribute |
 | `AR-179` | `page/to-match-aria-snapshot.spec.ts` | should distinguish empty and omitted accessible names |
 | `AR-180` | `page/page-aria-snapshot-json.spec.ts` | should snapshot boxes when the frame has no bounding box |
+| `AR-181` | `page/page-aria-snapshot-ai.spec.ts` | should snapshot a lazy iframe before and after it loads |
+| `AR-182` | `page/page-aria-snapshot-ai.spec.ts` | should wait for an iframe that is still loading |
 
 ### AT — Add script and style tags
 
@@ -496,6 +498,9 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BC-083` | `library/browsercontext-reuse.spec.ts` | reuse {launch, connect} › should update viewport and media *(2 copies)* |
 | `BC-084` | `library/browsercontext-basic.spec.ts` | should locate only visible elements when configured |
 | `BC-089` | `library/browsercontext-pages.spec.ts` | should click in a page opened in the background |
+| `BC-090` | `library/browsercontext-events.spec.ts` | should omit context console arguments with a regular page listener |
+| `BC-091` | `library/browsercontext-events.spec.ts` | should not transfer omitted console arguments from unrelated pages |
+| `BC-092` | `library/browsercontext-events.spec.ts` | should omit console arguments with a regular listener on another page |
 
 ### BP — Browsers path
 
@@ -632,6 +637,9 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BT-109` | `library/webkit/launcher.spec.ts` | should {include, skip} links when tabbing on the initial page of a persistent context *(2 copies)* |
 | `BT-110` | `library/webkit/launcher.spec.ts` | should tab through buttons and links when the browser opts in |
 | `BT-111` | `library/browsertype-connect.spec.ts` | should only listen for exposed network connections on loopback |
+| `BT-112` | `library/browsertype-connect.spec.ts` | should strip access-key headers case-insensitively on redirect |
+| `BT-113` | `library/browsertype-connect.spec.ts` | should resolve relative Location header on redirect |
+| `BT-114` | `library/browsertype-connect.spec.ts` | should report HTTP error on redirect without Location header |
 
 ### BU — Before unload
 
@@ -799,6 +807,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CD-057` | `library/chromium/connect-over-cdp.spec.ts` | should connect to an existing page that activated a prerender |
 | `CD-058` | `library/chromium/connect-over-cdp.spec.ts` | should click in a background page with noDefaults |
 | `CD-059` | `library/chromium/connect-over-cdp.spec.ts` | should not attribute a child frame request to the main frame when connecting to a busy page |
+| `CD-060` | `library/chromium/session.spec.ts` | should emit close event for browser CDP session when browser closes |
+| `CD-061` | `library/chromium/connect-over-cdp.spec.ts` | should emit close event on CDPSessions when connectOverCDP disconnects |
 
 ### CF — Code frame
 
@@ -1017,6 +1027,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CG-193` | `library/inspector/cli-codegen-csharp.spec.ts` | should save storage state through Context in {nunit, mstest, xunit} *(3 copies)* |
 | `CG-194` | `library/inspector/cli-codegen-1.spec.ts` | cli codegen › should generate C# code that clears a multiple select |
 | `CG-195` | `library/inspector/cli-codegen-1.spec.ts` | cli codegen › should double click with options |
+| `CG-196` | `library/unit/codegen.spec.ts` | python › should merge device overrides before passing keyword arguments to new\_context |
 
 ### CH — Check
 
@@ -1419,6 +1430,15 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CM-018` | `page/page-event-console.spec.ts` | clearConsoleMessages should work |
 | `CM-019` | `page/page-event-console.spec.ts` | consoleMessages since-navigation filter should work |
 | `CM-020` | `page/page-event-console.spec.ts` | pageErrors since-navigation filter should work |
+| `CM-021` | `page/page-event-console.spec.ts` | should stream console text without argument handles |
+| `CM-022` | `page/page-event-console.spec.ts` | should keep console arguments with a console text listener |
+| `CM-023` | `page/page-event-console.spec.ts` | should stream context console text without argument handles |
+| `CM-024` | `page/page-event-console.spec.ts` | should remove console text subscriptions independently |
+| `CM-025` | `page/page-event-console.spec.ts` | should omit console arguments per listener on the same page |
+| `CM-026` | `page/page-event-console.spec.ts` | should remove all console listeners with omitted arguments |
+| `CM-027` | `page/page-event-console.spec.ts` | should keep console history arguments with omitted listener arguments |
+| `CM-028` | `page/page-event-console.spec.ts` | should call console listeners in order with omitted arguments |
+| `CM-029` | `page/page-event-console.spec.ts` | should receive all messages after consoleMessages with omitted arguments |
 
 ### CN — Channels
 
@@ -1885,6 +1905,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `EE-058` | `library/events/listener-errors.spec.ts` | should capture rejections from promises and thenables |
 | `EE-059` | `library/events/listener-errors.spec.ts` | should read then only once and handle errors while inspecting thenables |
 | `EE-060` | `library/events/listener-errors.spec.ts` | should not swallow unhandled rejections or recurse on error listener failures |
+| `EE-061` | `page/page-listeners.spec.ts` | should stop console events on the channel after removeAllListeners |
 
 ### EF — Expose function
 
@@ -5677,6 +5698,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `WO-030` | `library/browsercontext-service-worker-policy.spec.ts` | block › should not throw error on about:blank |
 | `WO-031` | `library/browsercontext-service-worker-policy.spec.ts` | block › should not throw error in opaque sandboxed iframe |
 | `WO-032` | `page/workers.spec.ts` | should run a shared worker after redirected dedicated workers |
+| `WO-033` | `page/workers.spec.ts` | should report worker console text on page and context |
+| `WO-034` | `page/workers.spec.ts` | should keep reporting worker console logs after another listener is removed |
 
 ### WS — WebSocket
 
