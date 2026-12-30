@@ -10,6 +10,12 @@ The attack needs a change to the test files, `playwright.config`, fixtures, repo
 
 Examples: prototype pollution through the configuration; `PLAYWRIGHT_DOWNLOAD_HOST` that points to a malicious host; a project file that makes Playwright read or write a file.
 
+### HTML reports
+
+An HTML report is trusted, like the project that made it. When you open it with `npx playwright show-report`, its page runs in your browser and the report server gives it the files of the report. Open only reports that you trust.
+
+Examples: a report folder or a report zip with a symlink to a file outside of the report; the script of a report reads a file through the report server.
+
 ### A client of a Playwright server
 
 The attacker connects to `browserType.launchServer()`, `npx playwright run-server` or `browser.bind()`. A client has full control of Playwright, as the OS user that runs the server. The limits on paths for remote clients are for convenience.
@@ -28,7 +34,7 @@ The server listens on a non-loopback host, for example `--host 0.0.0.0`. It has 
 
 Examples: `run-server` has no authentication; the Docker command publishes the server; a network client sends a `Host` header that `allowedHosts` accepts.
 
-Not covered: a cross-site web page in the user's browser.
+Not covered: a web page of a different origin in the user's browser. The ports of `localhost` are different origins.
 
 ### A process on the same machine
 
@@ -36,7 +42,7 @@ The attacker runs a process on the machine, under any account.
 
 Examples: the secret path of a server in `/proc/<pid>/cmdline`; a connection to a port on `127.0.0.1`; a file in a temporary folder or in the compilation cache; a predictable socket path.
 
-Not covered: a cross-site web page in the user's browser.
+Not covered: a web page of a different origin in the user's browser. The ports of `localhost` are different origins.
 
 ### Untrusted web content in the browser
 
