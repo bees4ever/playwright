@@ -321,6 +321,20 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `AR-182` | `page/page-aria-snapshot-ai.spec.ts` | should wait for an iframe that is still loading |
 | `AR-183` | `page/page-aria-snapshot-ai.spec.ts` | should respect depth limit across iframe boundaries |
 | `AR-187` | `page/page-aria-snapshot.spec.ts` | should respect aria-owns inside shadow dom |
+| `AR-188` | `page/page-aria-snapshot.spec.ts` | should snapshot shadow content of a display: contents host |
+| `AR-189` | `page/page-aria-snapshot.spec.ts` | should snapshot shadow text of a display: contents host |
+| `AR-190` | `page/page-aria-snapshot.spec.ts` | should snapshot slot fallback content of a display: contents host |
+| `AR-191` | `page/page-aria-snapshot.spec.ts` | should not snapshot shadow content of an aria-hidden display: contents host |
+| `AR-192` | `page/page-aria-snapshot.spec.ts` | should not snapshot shadow content of a visibility: hidden display: contents host |
+| `AR-193` | `page/page-aria-snapshot.spec.ts` | should not snapshot unslotted children of a display: contents host |
+| `AR-194` | `page/page-aria-snapshot.spec.ts` | should snapshot a display: contents host with an empty slot |
+| `AR-196` | `page/page-aria-snapshot-ai.spec.ts` | should snapshot shadow text of a display: contents host in ai mode |
+| `AR-197` | `library/role-utils.spec.ts` | should compute name from shadow content of a display: contents host |
+| `AR-198` | `library/role-utils.spec.ts` | display:contents host should be visible when shadow contents are visible |
+| `AR-199` | `library/role-utils.spec.ts` | display:contents host should be visible when slotted text is aria-hidden |
+| `AR-201` | `library/role-utils.spec.ts` | should compute name from slotted text with an empty box |
+| `AR-202` | `page/page-aria-snapshot.spec.ts` | should not snapshot aria-hidden text of a display: contents element |
+| `AR-203` | `page/page-aria-snapshot.spec.ts` | should not snapshot visibility: hidden text of a display: contents element |
 
 ### AT — Add script and style tags
 
@@ -500,9 +514,6 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `BC-083` | `library/browsercontext-reuse.spec.ts` | reuse {launch, connect} › should update viewport and media *(2 copies)* |
 | `BC-084` | `library/browsercontext-basic.spec.ts` | should locate only visible elements when configured |
 | `BC-089` | `library/browsercontext-pages.spec.ts` | should click in a page opened in the background |
-| `BC-090` | `library/browsercontext-events.spec.ts` | should omit context console arguments with a regular page listener |
-| `BC-091` | `library/browsercontext-events.spec.ts` | should not transfer omitted console arguments from unrelated pages |
-| `BC-092` | `library/browsercontext-events.spec.ts` | should omit console arguments with a regular listener on another page |
 
 ### BP — Browsers path
 
@@ -1035,6 +1046,9 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CG-195` | `library/inspector/cli-codegen-1.spec.ts` | cli codegen › should double click with options |
 | `CG-196` | `library/unit/codegen.spec.ts` | python › should merge device overrides before passing keyword arguments to new\_context |
 | `CG-197` | `library/inspector/cli-codegen-javascript.spec.ts` | should preserve --save-har-glob in standalone JavaScript |
+| `CG-198` | `library/unit/codegen.spec.ts` | should preserve duplicate query parameters |
+| `CG-199` | `library/unit/codegen.spec.ts` | javascript › should escape request URLs |
+| `CG-200` | `library/unit/codegen.spec.ts` | javascript › should escape multiline request bodies |
 
 ### CH — Check
 
@@ -1437,15 +1451,6 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CM-018` | `page/page-event-console.spec.ts` | clearConsoleMessages should work |
 | `CM-019` | `page/page-event-console.spec.ts` | consoleMessages since-navigation filter should work |
 | `CM-020` | `page/page-event-console.spec.ts` | pageErrors since-navigation filter should work |
-| `CM-021` | `page/page-event-console.spec.ts` | should stream console text without argument handles |
-| `CM-022` | `page/page-event-console.spec.ts` | should keep console arguments with a console text listener |
-| `CM-023` | `page/page-event-console.spec.ts` | should stream context console text without argument handles |
-| `CM-024` | `page/page-event-console.spec.ts` | should remove console text subscriptions independently |
-| `CM-025` | `page/page-event-console.spec.ts` | should omit console arguments per listener on the same page |
-| `CM-026` | `page/page-event-console.spec.ts` | should remove all console listeners with omitted arguments |
-| `CM-027` | `page/page-event-console.spec.ts` | should keep console history arguments with omitted listener arguments |
-| `CM-028` | `page/page-event-console.spec.ts` | should call console listeners in order with omitted arguments |
-| `CM-029` | `page/page-event-console.spec.ts` | should receive all messages after consoleMessages with omitted arguments |
 
 ### CN — Channels
 
@@ -3270,6 +3275,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `HA-121` | `library/browsercontext-har.spec.ts` | should update and replay har redirect chains |
 | `HA-122` | `library/browsercontext-har.spec.ts` | should only update context har for requests falling back from page routes |
 | `HA-123` | `library/browsercontext-har.spec.ts` | should not attach request bodies for requests bypassing the har route |
+| `HA-124` | `library/browsercontext-har.spec.ts` | should follow a HAR subresource redirect with a fragment |
 
 ### HE — Headful
 
@@ -4189,6 +4195,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `OO-029` | `library/chromium/oopif.spec.ts` | should report the whole frame tree when connecting over CDP to nested OOPIFs |
 | `OO-030` | `library/chromium/oopif.spec.ts` | should detach an oopif that was removed right after it went cross-process |
 | `OO-031` | `library/chromium/oopif.spec.ts` | should preserve replacement oopif sessions during old-session cleanup |
+| `OO-032` | `library/chromium/oopif.spec.ts` | should detach a frame that was removed right after remote to local transition |
+| `OO-033` | `library/chromium/oopif.spec.ts` | should navigate a frame right after remote to local transition |
 
 ### PA — Page
 
@@ -5716,8 +5724,6 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `WO-030` | `library/browsercontext-service-worker-policy.spec.ts` | block › should not throw error on about:blank |
 | `WO-031` | `library/browsercontext-service-worker-policy.spec.ts` | block › should not throw error in opaque sandboxed iframe |
 | `WO-032` | `page/workers.spec.ts` | should run a shared worker after redirected dedicated workers |
-| `WO-033` | `page/workers.spec.ts` | should report worker console text on page and context |
-| `WO-034` | `page/workers.spec.ts` | should keep reporting worker console logs after another listener is removed |
 
 ### WS — WebSocket
 
