@@ -4707,6 +4707,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `RO-207` | `library/unroute-behavior.spec.ts` | context.unrouteAll should not wait for a handler that caught a failed route call |
 | `RO-208` | `library/unroute-behavior.spec.ts` | page.unrouteAll should wait for a handler that completes the request after a failed route call |
 | `RO-209` | `library/unroute-behavior.spec.ts` | page.unrouteAll should wait for the abort of a request whose handler failed |
+| `RO-210` | `page/interception.spec.ts` | should match origins in a glob brace group |
+| `RO-211` | `page/interception.spec.ts` | should match origins in a glob brace group after an IDN host |
 
 ### SC — Screencast
 
@@ -4919,6 +4921,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `SE-165` | `library/selectors-register.spec.ts` | should throw "already registered" error when registering |
 | `SE-166` | `library/selectors-register.spec.ts` | should not rely on engines working from the root |
 | `SE-167` | `library/selectors-register.spec.ts` | should throw a nice error if the selector returns a bad value |
+| `SE-168` | `page/selectors-get-by.spec.ts` | locators should escape consecutive quotes in regex |
 
 ### SF — Serialized filesystem
 
@@ -5210,6 +5213,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `ST-033` | `library/browsercontext-storage-state.spec.ts` | should read IndexedDB values in the encoding of older versions |
 | `ST-034` | `library/browsercontext-storage-state.spec.ts` | should round-trip typed arrays in IndexedDB |
 | `ST-035` | `library/browsercontext-storage-state.spec.ts` | should round-trip cyclic and shared references in IndexedDB |
+| `ST-036` | `library/browsercontext-storage-state.spec.ts` | should report an IndexedDB transaction commit failure |
 
 ### TA — Tap
 

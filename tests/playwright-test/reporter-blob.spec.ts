@@ -22,7 +22,7 @@ import { extractZip } from '../../packages/utils/third_party/extractZip';
 import * as yazl from 'yazl';
 import { utils, getUserAgent } from '../../packages/playwright-core/lib/coreBundle';
 import { Readable } from 'stream';
-import type { FullResult, JSONReportTestResult } from '../../packages/playwright-test/reporter';
+import type { FullResult, JSONReport, JSONReportTestResult } from '../../packages/playwright-test/reporter';
 
 type HttpServer = utils.HttpServer;
 
@@ -1096,6 +1096,70 @@ test('preserve config fields', { annotation: { type: 'issue', description: 'http
   expect(json.quiet).toEqual(mergeConfig.quiet);
 });
 
+test('preserve project ids in merged JSON', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/45230' },
+}, async ({ runInlineTest, mergeReports }) => {
+  const { exitCode, report } = await runInlineTest({
+    'playwright.config.ts': `
+      export default {
+        reporter: [['blob']],
+        projects: [
+          { name: 'foo', testMatch: 'a.test.js' },
+          { name: 'foo', testMatch: 'b.test.js' },
+          { name: 'foo', testMatch: 'a.test.js' },
+          { name: 'foo1', testMatch: 'a.test.js' },
+          { name: '' },
+        ],
+      };
+    `,
+    'a.test.js': `
+      import { test } from '@playwright/test';
+      test('passing', async () => {});
+    `,
+  });
+  expect(exitCode).toBe(0);
+  expect(report.config.projects.map(project => project.id)).toEqual(['foo', 'foo1', 'foo2', 'foo11', '']);
+  expect(report.suites[0].specs[0].tests.map(test => test.projectId)).toEqual(['foo', 'foo2', 'foo11', '']);
+  const merged = await mergeReports(test.info().outputPath('blob-report'), {}, { additionalArgs: ['--reporter', 'json'] });
+  expect(merged.exitCode).toBe(0);
+  const json: JSONReport = JSON.parse(merged.output);
+  expect(json.config.projects.map(project => project.id)).toEqual(['foo', 'foo2', 'foo11', '']);
+  expect(json.suites[0].specs[0].tests.map(test => test.projectId)).toEqual(['foo', 'foo2', 'foo11', '']);
+});
+
+test('preserve project ids across merged shards', {
+  annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/45230' },
+}, async ({ runInlineTest, mergeReports }) => {
+  const files = {
+    'playwright.config.ts': `
+      export default {
+        reporter: [['blob']],
+        projects: [{ name: 'foo' }, { name: 'foo' }, { name: '' }],
+      };
+    `,
+    'a.test.js': `
+      import { test } from '@playwright/test';
+      test('first', async () => {});
+    `,
+    'b.test.js': `
+      import { test } from '@playwright/test';
+      test('second', async () => {});
+    `,
+  };
+  for (let shard = 1; shard <= 2; ++shard) {
+    const { exitCode } = await runInlineTest(files, { shard: `${shard}/2` }, { PWTEST_BLOB_DO_NOT_REMOVE: '1' });
+    expect(exitCode).toBe(0);
+  }
+  const reportDir = test.info().outputPath('blob-report');
+  const merged = await mergeReports(reportDir, {}, { additionalArgs: ['--reporter', 'json'] });
+  expect(merged.exitCode).toBe(0);
+  const json: JSONReport = JSON.parse(merged.output);
+  expect(json.config.projects.map(project => project.id)).toEqual(['foo', 'foo1', 'foo1', '']);
+  expect(json.suites.map(suite => suite.file)).toEqual(['a.test.js', 'b.test.js']);
+  for (const suite of json.suites)
+    expect(suite.specs[0].tests.map(test => test.projectId)).toEqual(['foo', 'foo1', '']);
+});
+
 test('preserve stdout and stderr', async ({ runInlineTest, mergeReports }) => {
   const reportDir = test.info().outputPath('blob-report');
   const files = {
@@ -1465,6 +1529,47 @@ test('keep projects with same name different global tag separate', async ({ runI
   await page.goBack();
   await page.getByText(/test 1.*second/).getByRole('link', { name: 'test' }).click();
   await expect(page.getByText('Errors')).not.toBeVisible();
+});
+
+test('preserve per-test tags when merging same-project runs into json', { annotation: { type: 'issue', description: 'https://github.com/microsoft/playwright/issues/45229' } }, async ({ runInlineTest, mergeReports }) => {
+  const files = {
+    'playwright.config.ts': `
+      export default {
+        reporter: 'blob',
+        tag: process.env.GLOBAL_TAG,
+        projects: [{ name: 'foo' }],
+      };
+    `,
+    'a.test.js': `
+      import { test, expect } from '@playwright/test';
+      test('test 1 @smoke', { tag: '@common' }, async () => {
+        expect(process.env.GLOBAL_TAG).not.toBe('@QA-C');
+      });
+    `,
+  };
+  for (const tag of ['@QA-A', '@QA-C', '@QA-B']) {
+    const result = await runInlineTest(files, undefined, { GLOBAL_TAG: tag, PWTEST_BLOB_DO_NOT_REMOVE: '1' });
+    expect(result.exitCode).toBe(tag === '@QA-C' ? 1 : 0);
+  }
+
+  const { exitCode } = await mergeReports(test.info().outputPath('blob-report'), {
+    PLAYWRIGHT_JSON_OUTPUT_NAME: 'merged.json',
+  }, { additionalArgs: ['--reporter', 'json'] });
+  expect(exitCode).toBe(0);
+  const report: JSONReport = JSON.parse(fs.readFileSync(test.info().outputPath('merged.json'), 'utf8'));
+  expect(report.stats).toEqual(expect.objectContaining({ expected: 2, unexpected: 1 }));
+  const spec = report.suites[0].specs[0];
+  expect(spec.ok).toBe(false);
+  expect(spec.tests.map(t => ({
+    tags: t.tags,
+    projectName: t.projectName,
+    status: t.results[0].status,
+  }))).toEqual(expect.arrayContaining([
+    { tags: ['QA-A', 'smoke', 'common'], projectName: 'foo', status: 'passed' },
+    { tags: ['QA-B', 'smoke', 'common'], projectName: 'foo', status: 'passed' },
+    { tags: ['QA-C', 'smoke', 'common'], projectName: 'foo', status: 'failed' },
+  ]));
+  expect(spec.tests).toHaveLength(3);
 });
 
 test('no reports error', async ({ runInlineTest, mergeReports }) => {
